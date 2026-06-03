@@ -9,6 +9,12 @@ import '../network/http_client.dart' show HttpClient;
 
 import 'package:siakad_web/features/auth/presentation/stores/auth_store.dart'
     show AuthStore;
+import 'package:siakad_web/features/auth/presentation/stores/passkey_signin_store.dart'
+    show PasskeySignInStore;
+import 'package:siakad_web/features/auth/domain/usecases/auth_usecases.dart'
+    show CacheAccessTokenUseCase, IsEnrollmentCompletedUseCase;
+import 'package:siakad_web/features/auth/domain/usecases/passkey_usecases.dart'
+    show IsPasskeySupportedUseCase, SignInWithPasskeyUseCase;
 import 'package:siakad_web/features/admin_user_management/presentation/stores/admin_user_management_store.dart'
     show AdminUserManagementStore;
 
@@ -43,6 +49,17 @@ class ServiceProvider {
 
     // Global Stores
     injector.addSingleton<AuthStore>(AuthStore.new);
+    injector.addSingleton<PasskeySignInStore>(() {
+      final authStore = injector.get<AuthStore>();
+      return PasskeySignInStore(
+        injector.get<Logger>(),
+        authStore.module.get<SignInWithPasskeyUseCase>(),
+        authStore.module.get<IsPasskeySupportedUseCase>(),
+        authStore.module.get<CacheAccessTokenUseCase>(),
+        authStore.module.get<IsEnrollmentCompletedUseCase>(),
+        authStore,
+      );
+    });
     injector.addSingleton<AdminUserManagementStore>(
       AdminUserManagementStore.new,
     );

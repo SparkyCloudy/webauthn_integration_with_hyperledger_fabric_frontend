@@ -9,12 +9,10 @@ import '../route_middleware.dart';
 
 class TryRestoreSession extends RouteMiddleware {
   @override
-  FutureOr<String?> call(BuildContext context, GoRouterState state) {
+  Future<String?> call(BuildContext context, GoRouterState state) async {
     final authStore = ServiceProvider.injector.get<AuthStore>();
 
-    // Since our SharedPreferences are initialized before runApp and
-    // AuthStore loads synchronously, the session is already restored if it exists.
-    final isLoggedIn = authStore.state.user != null;
+    final isLoggedIn = await authStore.checkAndRefreshSession();
 
     if (!isLoggedIn) {
       return '/auth';

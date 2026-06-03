@@ -16,17 +16,8 @@ class RoleAccessGuard extends RouteMiddleware {
       return '/auth';
     }
 
-    final isEnrollmentRoute = state.matchedLocation == '/enrollment';
     final isAdminUserManagementRoute =
         state.matchedLocation == '/admin/user-management';
-
-    if (!user.isEnrollmentCompleted && !isEnrollmentRoute) {
-      return '/enrollment';
-    }
-
-    if (user.isEnrollmentCompleted && isEnrollmentRoute) {
-      return '/dashboard';
-    }
 
     if (isAdminUserManagementRoute && !user.isAdmin) {
       return '/dashboard';

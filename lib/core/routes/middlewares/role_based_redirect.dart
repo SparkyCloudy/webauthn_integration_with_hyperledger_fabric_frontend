@@ -9,14 +9,12 @@ import '../route_middleware.dart';
 
 class RoleBasedRedirect extends RouteMiddleware {
   @override
-  FutureOr<String?> call(BuildContext context, GoRouterState state) {
+  Future<String?> call(BuildContext context, GoRouterState state) async {
     final authStore = ServiceProvider.injector.get<AuthStore>();
-    final user = authStore.state.user;
 
-    if (user != null) {
-      if (!user.isEnrollmentCompleted) {
-        return '/enrollment';
-      }
+    final isLoggedIn = await authStore.checkAndRefreshSession();
+
+    if (isLoggedIn) {
       return '/dashboard';
     }
     return null;

@@ -2,7 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:siakad_web/features/admin_user_management/presentation/admin_user_management_page.dart'
     show AdminUserManagementPage;
 import 'package:siakad_web/features/auth/presentation/auth_page.dart';
-import 'package:siakad_web/features/auth/presentation/enrollment_page.dart';
+import 'package:siakad_web/features/auth/presentation/security_portal_page.dart'
+    show SecurityPortalPage;
 import 'package:siakad_web/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'route_middleware.dart';
 import 'middlewares/role_based_redirect.dart';
@@ -38,11 +39,6 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state, child) => child,
       routes: [
         GoRoute(
-          path: '/enrollment',
-          name: 'enrollment',
-          builder: (context, state) => const EnrollmentPage(),
-        ),
-        GoRoute(
           path: '/admin/user-management',
           name: 'admin_user_management',
           builder: (context, state) => const AdminUserManagementPage(),
@@ -51,6 +47,11 @@ final GoRouter appRouter = GoRouter(
           path: '/dashboard',
           name: 'dashboard',
           builder: (context, state) => const DashboardPage(),
+        ),
+        GoRoute(
+          path: '/profile/security',
+          name: 'security_portal',
+          builder: (context, state) => const SecurityPortalPage(),
         ),
       ],
     ),
