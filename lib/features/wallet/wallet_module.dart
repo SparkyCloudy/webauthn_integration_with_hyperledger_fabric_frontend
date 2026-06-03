@@ -6,6 +6,7 @@ import 'data/datasources/wallet_remote_data_source.dart';
 import 'data/repositories/wallet_repository_impl.dart';
 import 'domain/repositories/wallet_repository.dart';
 import 'domain/usecases/wallet_usecases.dart';
+import 'domain/usecases/get_wallet_usecase.dart';
 
 class WalletModule implements BaseModule {
   WalletModule() {
@@ -17,6 +18,7 @@ class WalletModule implements BaseModule {
     _i.commit();
 
     _export.add<BackupWalletUseCase>(() => BackupWalletUseCase(_i.get()));
+    _export.add<GetWalletUseCase>(() => GetWalletUseCase(_i.get()));
 
     _export.commit();
   }

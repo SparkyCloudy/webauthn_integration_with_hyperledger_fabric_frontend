@@ -1,3 +1,4 @@
+import 'package:siakad_web/features/wallet/domain/entities/wallet_entity.dart' show WalletEntity;
 import '../../domain/entities/user_entity.dart';
 
 class AuthState {
@@ -6,6 +7,7 @@ class AuthState {
   final int enrollmentAttemptCount;
   final bool isEnrollmentLocked;
   final String? pendingEnrollmentId;
+  final WalletEntity? wallet;
 
   AuthState({
     this.user,
@@ -13,11 +15,12 @@ class AuthState {
     this.enrollmentAttemptCount = 0,
     this.isEnrollmentLocked = false,
     this.pendingEnrollmentId,
+    this.wallet,
   });
 
   bool get isAuthenticated => user != null;
-  bool get isEnrollmentCompleted => user?.isEnrollmentCompleted ?? false;
-  bool get requiresEnrollment => isAuthenticated && !isEnrollmentCompleted;
+  bool get isPasskeyRegistered => user?.isPasskeyRegistered ?? false;
+  bool get requiresEnrollment => isAuthenticated && !isPasskeyRegistered;
 
   AuthState copyWith({
     UserEntity? user,
@@ -27,6 +30,8 @@ class AuthState {
     bool? isEnrollmentLocked,
     String? pendingEnrollmentId,
     bool clearPendingEnrollmentId = false,
+    WalletEntity? wallet,
+    bool clearWallet = false,
   }) {
     return AuthState(
       user: clearUser ? null : (user ?? this.user),
@@ -38,6 +43,7 @@ class AuthState {
       pendingEnrollmentId: clearPendingEnrollmentId
           ? null
           : (pendingEnrollmentId ?? this.pendingEnrollmentId),
+      wallet: clearWallet ? null : (wallet ?? this.wallet),
     );
   }
 }
