@@ -41,10 +41,6 @@ class _AdminUserManagementPageState extends State<AdminUserManagementPage> {
       context.go('/auth');
       return;
     }
-    if (!user.isEnrollmentCompleted) {
-      context.go('/enrollment');
-      return;
-    }
     if (!user.isAdmin) {
       context.go('/dashboard');
     }

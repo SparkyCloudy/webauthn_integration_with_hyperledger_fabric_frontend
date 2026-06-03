@@ -4,8 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import 'package:siakad_web/core/services/service_provider.dart'
     show ServiceProvider;
+import '../domain/entities/webauthn_failure.dart' show WebAuthnFailure;
 import 'stores/auth_state.dart' show AuthState;
 import 'stores/auth_store.dart' show AuthStore;
+import 'stores/passkey_signin_store.dart'
+    show PasskeySignInState, PasskeySignInStore;
+import 'widgets/webauthn_unsupported_banner.dart'
+    show WebAuthnUnsupportedBanner;
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -16,6 +21,7 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   final authStore = ServiceProvider.injector.get<AuthStore>();
+  final passkeyStore = ServiceProvider.injector.get<PasskeySignInStore>();
   late final void Function() _disposer;
 
   @override
@@ -24,11 +30,7 @@ class _AuthPageState extends State<AuthPage> {
     _disposer = authStore.observer(
       onState: (state) {
         if (state.user != null) {
-          if (state.user!.isEnrollmentCompleted) {
-            context.go('/dashboard');
-            return;
-          }
-          context.go('/enrollment');
+          context.go('/dashboard');
         }
       },
     );
@@ -40,10 +42,21 @@ class _AuthPageState extends State<AuthPage> {
     super.dispose();
   }
 
+  Future<void> _onPasskeyPressed() async {
+    final ok = await passkeyStore.signIn();
+    if (!mounted || ok) return;
+    final err = passkeyStore.error;
+    final message = err is WebAuthnFailure
+        ? err.messageId
+        : err?.toString() ?? 'Sign-in failed';
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // A soft, modern gradient background to make the transparent square pop
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -65,7 +78,6 @@ class _AuthPageState extends State<AuthPage> {
               ),
             ),
             onState: (context, state) {
-              // The transparent glassmorphism square
               return Container(
                 width: 380,
                 padding: const EdgeInsets.symmetric(
@@ -73,9 +85,7 @@ class _AuthPageState extends State<AuthPage> {
                   vertical: 50.0,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(
-                    alpha: 0.2,
-                  ), // Semi-transparent white
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.4),
@@ -92,7 +102,6 @@ class _AuthPageState extends State<AuthPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Logged Out State
                     const Text(
                       'Login',
                       style: TextStyle(
@@ -102,8 +111,48 @@ class _AuthPageState extends State<AuthPage> {
                         letterSpacing: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 40),
-                    // The Google Sign-In Web Button Container
+                    const SizedBox(height: 32),
+                    ScopedBuilder<PasskeySignInStore, PasskeySignInState>(
+                      store: passkeyStore,
+                      onLoading: (_) => const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: CircularProgressIndicator(color: Colors.white),
+                      ),
+                      onState: (_, _) => Column(
+                        children: [
+                          if (passkeyStore.isSupported)
+                            SizedBox(
+                              width: double.infinity,
+                              height: 44,
+                              child: FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFF10b981),
+                                ),
+                                onPressed: _onPasskeyPressed,
+                                icon: const Icon(Icons.fingerprint),
+                                label: const Text('Sign in with passkey'),
+                              ),
+                            )
+                          else
+                            const WebAuthnUnsupportedBanner(),
+                          const SizedBox(height: 12),
+                          const Row(
+                            children: [
+                              Expanded(child: Divider(color: Colors.white54)),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                child: Text(
+                                  'or',
+                                  style: TextStyle(color: Colors.white70),
+                                ),
+                              ),
+                              Expanded(child: Divider(color: Colors.white54)),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ),
+                    ),
                     Container(
                       height: 44,
                       alignment: Alignment.center,
