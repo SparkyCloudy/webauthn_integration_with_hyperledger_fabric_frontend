@@ -11,8 +11,7 @@ import 'package:logger/logger.dart' show Logger;
 import 'package:siakad_web/core/network/http_client.dart' show HttpClient;
 
 import '../models/auth_model.dart' show AuthenticationToken;
-import '../models/enrollment_submit_request_model.dart' show EnrollmentSubmitRequestModel;
-import '../models/enrollment_submit_response_model.dart' show EnrollmentSubmitResponseModel;
+import '../models/enroll_request.dart' show EnrollRequest;
 import '../models/user_model.dart' show UserModel;
 
 abstract class AuthRemoteDataSource {
@@ -21,7 +20,7 @@ abstract class AuthRemoteDataSource {
   Future<void> signOut();
   Widget renderWebButton();
   Future<AuthenticationToken> authenticateWithBackend(String googleIdToken);
-  Future<EnrollmentSubmitResponseModel> submitEnrollment(EnrollmentSubmitRequestModel request);
+  Future<void> submitEnrollment(EnrollRequest request);
   Future<UserModel> getCurrentUser();
 }
 
@@ -78,16 +77,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<EnrollmentSubmitResponseModel> submitEnrollment(
-    EnrollmentSubmitRequestModel request,
+  Future<void> submitEnrollment(
+    EnrollRequest request,
   ) async {
-    _logger.i('Submitting enrollment for: ${request.enrollmentId}');
-    final response = await httpClient.post(
-      '/auth/enrollment/submit',
+    _logger.i('Submitting Fabric CA enrollment for: ${request.enrollmentId}');
+    await httpClient.post(
+      '/fabric/enroll',
       data: request.toJson(),
     );
-    return EnrollmentSubmitResponseModel.fromJson(
-        Map<String, dynamic>.from(response));
   }
 
   @override

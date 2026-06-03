@@ -6,8 +6,7 @@ import '../../domain/repositories/auth_repository.dart' show AuthRepository;
 import '../datasources/auth_local_data_source.dart' show AuthLocalDataSource;
 import '../datasources/auth_remote_data_source.dart' show AuthRemoteDataSource;
 import '../models/auth_model.dart' show AuthenticationToken;
-import '../models/enrollment_submit_request_model.dart' show EnrollmentSubmitRequestModel;
-import '../models/enrollment_submit_response_model.dart' show EnrollmentSubmitResponseModel;
+import '../models/enroll_request.dart' show EnrollRequest;
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthLocalDataSource localDataSource;
@@ -66,8 +65,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<EnrollmentSubmitResponseModel> submitEnrollment(EnrollmentSubmitRequestModel request) async {
-    return remoteDataSource.submitEnrollment(request);
+  Future<void> submitEnrollment(EnrollRequest request) async {
+    await remoteDataSource.submitEnrollment(request);
   }
 
   @override

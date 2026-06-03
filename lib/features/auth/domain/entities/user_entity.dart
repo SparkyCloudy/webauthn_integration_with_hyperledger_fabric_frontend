@@ -5,6 +5,7 @@ class UserEntity {
   final String? picture;
   final String role;
   final bool isEnrollmentCompleted;
+  final bool isPasskeyRegistered;
 
   UserEntity({
     required this.id,
@@ -13,6 +14,7 @@ class UserEntity {
     this.picture,
     this.role = 'student',
     this.isEnrollmentCompleted = false,
+    this.isPasskeyRegistered = false,
   });
 
   bool get isAdmin => role.toLowerCase() == 'admin';

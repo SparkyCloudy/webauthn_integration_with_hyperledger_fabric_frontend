@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 
 import '../../data/models/auth_model.dart' show AuthenticationToken;
-import '../../data/models/enrollment_submit_request_model.dart' show EnrollmentSubmitRequestModel;
-import '../../data/models/enrollment_submit_response_model.dart' show EnrollmentSubmitResponseModel;
+import '../../data/models/enroll_request.dart' show EnrollRequest;
 import '../entities/user_entity.dart' show UserEntity;
 import '../repositories/auth_repository.dart' show AuthRepository;
 
@@ -73,7 +72,7 @@ class AuthenticateWithBackendUseCase {
 class SubmitEnrollmentUseCase {
   final AuthRepository repository;
   SubmitEnrollmentUseCase(this.repository);
-  Future<EnrollmentSubmitResponseModel> call(EnrollmentSubmitRequestModel request) =>
+  Future<void> call(EnrollRequest request) =>
       repository.submitEnrollment(request);
 }
 

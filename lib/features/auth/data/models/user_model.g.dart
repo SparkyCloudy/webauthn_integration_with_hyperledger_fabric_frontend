@@ -13,6 +13,7 @@ UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
   picture: json['picture'] as String?,
   role: json['role'] as String? ?? 'student',
   isEnrollmentCompleted: json['is_enrollment_completed'] as bool? ?? false,
+  isPasskeyRegistered: json['is_passkey_registered'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
@@ -22,4 +23,5 @@ Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
   'picture': instance.picture,
   'role': instance.role,
   'is_enrollment_completed': instance.isEnrollmentCompleted,
+  'is_passkey_registered': instance.isPasskeyRegistered,
 };

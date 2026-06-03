@@ -20,6 +20,8 @@ class UserModel extends UserEntity {
     super.role,
     @JsonKey(name: 'is_enrollment_completed', defaultValue: false)
     super.isEnrollmentCompleted,
+    @JsonKey(name: 'is_passkey_registered', defaultValue: false)
+    super.isPasskeyRegistered,
   });
 
   static String _roleFromJson(Object? rawRole) {
@@ -49,6 +51,7 @@ class UserModel extends UserEntity {
     String? picture,
     String? role,
     bool? isEnrollmentCompleted,
+    bool? isPasskeyRegistered,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -58,6 +61,7 @@ class UserModel extends UserEntity {
       role: role ?? this.role,
       isEnrollmentCompleted:
           isEnrollmentCompleted ?? this.isEnrollmentCompleted,
+      isPasskeyRegistered: isPasskeyRegistered ?? this.isPasskeyRegistered,
     );
   }
 }
