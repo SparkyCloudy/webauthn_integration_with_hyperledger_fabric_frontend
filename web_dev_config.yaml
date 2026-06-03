@@ -1,0 +1,9 @@
+# Flutter Web Development Configuration
+# Ref: https://docs.flutter.dev/platform-integration/web/web-dev-config-file
+
+server:
+  host: "siakad.local.org"
+  port: 5151
+  https:
+    cert-path: "certs/siakad.local.org.pem"
+    cert-key-path: "certs/siakad.local.org-key.pem"

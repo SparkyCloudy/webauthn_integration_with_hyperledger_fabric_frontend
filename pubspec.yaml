@@ -49,7 +49,20 @@ dependencies:
   go_router: ^17.2.3
   logger: ^2.7.0
   jwt_decoder: ^2.0.1
-  passkeys: ^2.19.0
+  # passkeys: ^2.19.0
+  # Re-enable only if this app expands beyond Flutter Web to native Android/iOS.
+  # The package wraps the platform's native passkey APIs (iOS AuthenticationServices,
+  # Android Credential Manager) which `web/webauthn_helper.js` cannot reach.
+  #
+  # If re-enabling:
+  #   1. Add `<script src="./lib/passkeys-bundle.js"></script>` to `web/index.html`
+  #      and remove the `<script src="webauthn_helper.js">` tag.
+  #   2. Delete `web/webauthn_helper.js`.
+  #   3. Rewrite `lib/core/crypto/webauthn_interop.dart` + `webauthn_service.dart`
+  #      to call `PasskeyAuthenticator.register()` / `.authenticate()` and map
+  #      between the package's typed request/response classes and Spring Security 7's
+  #      JSON wire format (base64url-encoded BufferSource fields).
+  #   4. The repository / store / UI layers above the service do not change.
 
 dev_dependencies:
   flutter_test:
