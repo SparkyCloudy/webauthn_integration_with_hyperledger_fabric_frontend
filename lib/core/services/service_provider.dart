@@ -18,6 +18,8 @@ import 'package:siakad_web/features/auth/domain/usecases/passkey_usecases.dart'
 import 'package:siakad_web/features/admin_user_management/presentation/stores/admin_user_management_store.dart'
     show AdminUserManagementStore;
 
+import '../utils/aaguid_helper.dart' show AaguidHelper;
+
 // --- Main Service Provider ---
 class ServiceProvider {
   static final AutoInjector injector = AutoInjector(tag: 'ServiceProvider');
@@ -69,6 +71,7 @@ class ServiceProvider {
 
   static Future<void> initialize() async {
     await _setup();
+    await AaguidHelper.init();
     await ServiceProvider.injector.get<web.GoogleSignInPlugin>().init(
       InitParameters(clientId: dotenv.env['GOOGLE_CLIENT_ID']!),
     );

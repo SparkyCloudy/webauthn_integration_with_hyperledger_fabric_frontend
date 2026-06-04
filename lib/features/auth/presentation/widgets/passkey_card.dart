@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/passkey_summary.dart' show PasskeySummary;
+import 'package:siakad_web/core/utils/aaguid_helper.dart' show AaguidHelper;
+import 'data_uri_image.dart' show DataUriImage;
 
 class PasskeyCard extends StatelessWidget {
   final PasskeySummary summary;
@@ -25,18 +27,40 @@ class PasskeyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final providerName = AaguidHelper.getProviderName(summary.aaguid);
+    final iconDataUri = AaguidHelper.getIconDataUri(summary.aaguid);
+
+    final displayLabel = summary.label.isNotEmpty ? summary.label : (providerName ?? 'Passkey');
+
+    Widget leadingWidget;
+    if (iconDataUri != null) {
+      leadingWidget = Container(
+        width: 40,
+        height: 40,
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: DataUriImage(dataUri: iconDataUri),
+      );
+    } else {
+      leadingWidget = const CircleAvatar(
+        backgroundColor: Color(0xFF10b981),
+        child: Icon(Icons.key, color: Colors.white),
+      );
+    }
+
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFF10b981),
-          child: Icon(Icons.key, color: Colors.white),
-        ),
+        leading: leadingWidget,
         title: Row(
           children: [
             Expanded(
               child: Text(
-                summary.label,
+                displayLabel,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -57,10 +81,23 @@ class PasskeyCard extends StatelessWidget {
               ),
           ],
         ),
-        subtitle: Text(
-          'Created ${_format(summary.createdAt)}'
-          '${summary.lastUsedAt != null ? ' · Used ${_format(summary.lastUsedAt!)}' : ''}',
-          style: const TextStyle(fontSize: 12),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (providerName != null && providerName != summary.label && summary.label.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                providerName,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ],
+            const SizedBox(height: 4),
+            Text(
+              'Created ${_format(summary.createdAt)}'
+              '${summary.lastUsedAt != null ? ' · Used ${_format(summary.lastUsedAt!)}' : ''}',
+              style: const TextStyle(fontSize: 12),
+            ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

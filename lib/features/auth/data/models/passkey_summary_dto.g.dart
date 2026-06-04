@@ -13,4 +13,5 @@ Map<String, dynamic> _$PasskeySummaryDtoToJson(PasskeySummaryDto instance) =>
       'created_at': instance.createdAt.toIso8601String(),
       'last_used_at': instance.lastUsedAt?.toIso8601String(),
       'is_current': instance.isCurrent,
+      'aaguid': instance.aaguid,
     };

@@ -13,6 +13,7 @@ class PasskeySummaryDto {
   final DateTime? lastUsedAt;
   @JsonKey(defaultValue: false)
   final bool isCurrent;
+  final String? aaguid;
 
   PasskeySummaryDto({
     required this.credentialId,
@@ -20,6 +21,7 @@ class PasskeySummaryDto {
     required this.createdAt,
     this.lastUsedAt,
     this.isCurrent = false,
+    this.aaguid,
   });
 
   factory PasskeySummaryDto.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class PasskeySummaryDto {
           ? null
           : DateTime.parse(json['last_used_at'] as String),
       isCurrent: (json['is_current_device'] ?? json['is_current'] ?? false) as bool,
+      aaguid: json['aaguid'] as String?,
     );
   }
 
@@ -42,5 +45,6 @@ class PasskeySummaryDto {
     createdAt: createdAt,
     lastUsedAt: lastUsedAt,
     isCurrent: isCurrent,
+    aaguid: aaguid,
   );
 }

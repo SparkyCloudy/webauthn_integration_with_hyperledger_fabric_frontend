@@ -4,6 +4,7 @@ class PasskeySummary {
   final DateTime createdAt;
   final DateTime? lastUsedAt;
   final bool isCurrent;
+  final String? aaguid;
 
   const PasskeySummary({
     required this.credentialId,
@@ -11,5 +12,6 @@ class PasskeySummary {
     required this.createdAt,
     this.lastUsedAt,
     this.isCurrent = false,
+    this.aaguid,
   });
 }
