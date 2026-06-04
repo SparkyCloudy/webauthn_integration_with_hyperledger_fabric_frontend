@@ -32,23 +32,18 @@ class _SecurityPortalPageState extends State<SecurityPortalPage> {
     _store.load();
   }
 
-  String _defaultLabel() {
-    final now = DateTime.now();
-    final y = now.year.toString().padLeft(4, '0');
-    final m = now.month.toString().padLeft(2, '0');
-    final d = now.day.toString().padLeft(2, '0');
-    return 'My device · $y-$m-$d';
-  }
-
   Future<void> _addAnother() async {
-    final controller = TextEditingController(text: _defaultLabel());
+    final controller = TextEditingController(text: '');
     final label = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Register a new passkey'),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(labelText: 'Device label'),
+          decoration: const InputDecoration(
+            labelText: 'Device label (optional)',
+            hintText: 'e.g., My Phone, Personal Laptop',
+          ),
         ),
         actions: [
           TextButton(
@@ -62,7 +57,7 @@ class _SecurityPortalPageState extends State<SecurityPortalPage> {
         ],
       ),
     );
-    if (!mounted || label == null || label.isEmpty) return;
+    if (!mounted || label == null) return;
     final ok = await _store.registerAnother(label);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

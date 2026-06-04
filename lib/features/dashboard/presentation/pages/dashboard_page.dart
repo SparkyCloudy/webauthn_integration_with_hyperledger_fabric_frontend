@@ -169,16 +169,39 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  String _defaultLabel() {
-    final now = DateTime.now();
-    final y = now.year.toString().padLeft(4, '0');
-    final m = now.month.toString().padLeft(2, '0');
-    final d = now.day.toString().padLeft(2, '0');
-    return 'My device · $y-$m-$d';
-  }
-
   Future<void> _runFirstDeviceRegistration() async {
-    final ok = await _passkeyStore.register(label: _defaultLabel());
+    final controller = TextEditingController(text: '');
+    final label = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text('Name your device'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            labelText: 'Device label (optional)',
+            hintText: 'e.g., My Laptop, Work Phone',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || label == null) return;
+
+    final ok = await _passkeyStore.register(label: label);
     if (!mounted) return;
     if (ok) {
       await authStore.completeFirstDeviceSetup();
