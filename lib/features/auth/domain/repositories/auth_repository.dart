@@ -7,8 +7,6 @@ import '../entities/user_entity.dart';
 abstract class AuthRepository {
   UserEntity? getCachedUser();
   Future<void> cacheAuthenticationToken(AuthenticationToken token);
-  bool isEnrollmentCompleted(String userId);
-  Future<void> markEnrollmentCompleted(String userId);
   Future<void> clearCache();
   Stream<AuthenticationEvent> get authenticationEvents;
   Future<void> attemptLightweightAuthentication();

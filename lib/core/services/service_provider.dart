@@ -12,7 +12,7 @@ import 'package:siakad_web/features/auth/presentation/stores/auth_store.dart'
 import 'package:siakad_web/features/auth/presentation/stores/passkey_signin_store.dart'
     show PasskeySignInStore;
 import 'package:siakad_web/features/auth/domain/usecases/auth_usecases.dart'
-    show CacheAccessTokenUseCase, IsEnrollmentCompletedUseCase;
+    show CacheAccessTokenUseCase;
 import 'package:siakad_web/features/auth/domain/usecases/passkey_usecases.dart'
     show IsPasskeySupportedUseCase, SignInWithPasskeyUseCase;
 import 'package:siakad_web/features/admin_user_management/presentation/stores/admin_user_management_store.dart'
@@ -58,7 +58,6 @@ class ServiceProvider {
         authStore.module.get<SignInWithPasskeyUseCase>(),
         authStore.module.get<IsPasskeySupportedUseCase>(),
         authStore.module.get<CacheAccessTokenUseCase>(),
-        authStore.module.get<IsEnrollmentCompletedUseCase>(),
         authStore,
       );
     });

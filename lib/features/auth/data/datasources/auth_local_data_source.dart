@@ -9,21 +9,16 @@ import '../models/user_model.dart' show UserModel;
 abstract class AuthLocalDataSource {
   UserModel? getCachedUser();
   Future<void> cacheUser(AuthenticationToken token);
-  bool isEnrollmentCompleted(String userId);
-  Future<void> markEnrollmentCompleted(String userId);
   Future<void> clearCache();
 }
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   static const _tokenKey = 'token';
-  static const _enrollmentKeyPrefix = 'enrollment_completed_';
 
   final SharedPreferencesWithCache _prefs;
   final Logger _logger;
 
   AuthLocalDataSourceImpl(this._logger, this._prefs);
-
-  String _enrollmentKey(String userId) => '$_enrollmentKeyPrefix$userId';
 
   @override
   UserModel? getCachedUser() {
@@ -34,11 +29,8 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
         final Map<String, dynamic> decodedToken = JwtDecoder.decode(token);
         final decodedUser = UserModel.fromJson(decodedToken);
         final resolvedRole = _resolveUserRole(decodedToken);
-        final isCompletedFromCache = isEnrollmentCompleted(decodedUser.id);
         final user = decodedUser.copyWith(
           role: resolvedRole,
-          isEnrollmentCompleted:
-              decodedUser.isEnrollmentCompleted || isCompletedFromCache,
         );
         _logger.d('Cached user found: ${user.displayName} (${user.email})');
         return user;
@@ -71,16 +63,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     _logger.i('Authentication token cached successfully');
   }
 
-  @override
-  bool isEnrollmentCompleted(String userId) {
-    return _prefs.getBool(_enrollmentKey(userId)) ?? false;
-  }
 
-  @override
-  Future<void> markEnrollmentCompleted(String userId) async {
-    await _prefs.setBool(_enrollmentKey(userId), true);
-    _logger.i('Marked enrollment as completed for user: $userId');
-  }
 
   @override
   Future<void> clearCache() async {

@@ -29,9 +29,7 @@ import '../../domain/usecases/auth_usecases.dart'
         ClearCacheUseCase,
         GetCachedUserUseCase,
         GetWebButtonUseCase,
-        IsEnrollmentCompletedUseCase,
         ListenAuthEventsUseCase,
-        MarkEnrollmentCompletedUseCase,
         SignOutUseCase,
         SubmitEnrollmentUseCase;
 import '../../domain/usecases/passkey_usecases.dart'
@@ -133,15 +131,10 @@ class AuthStore extends Store<AuthState> {
 
       _logger.d('Caching user model locally');
       final cacheAccessTokenUseCase = module.get<CacheAccessTokenUseCase>();
-      final isEnrollmentCompletedUseCase = module
-          .get<IsEnrollmentCompletedUseCase>();
       final userModel = UserModel.fromJson(decodedPayload);
       final resolvedRole = _resolveUserRole(decodedPayload);
       final resolvedUser = userModel.copyWith(
         role: resolvedRole,
-        isPasskeyRegistered:
-            userModel.isPasskeyRegistered ||
-            isEnrollmentCompletedUseCase.call(userModel.id),
       );
 
       await cacheAccessTokenUseCase.call(token);
@@ -310,17 +303,13 @@ class AuthStore extends Store<AuthState> {
 
     setLoading(true);
     try {
-      final markEnrollmentCompletedUseCase = module
-          .get<MarkEnrollmentCompletedUseCase>();
-      await markEnrollmentCompletedUseCase.call(currentUser.id);
-
       final updatedUser = UserModel(
         id: currentUser.id,
         email: currentUser.email,
         displayName: currentUser.displayName,
         picture: currentUser.picture,
         role: currentUser.role,
-        isEnrollmentCompleted: true,
+        isEnrollmentCompleted: currentUser.isEnrollmentCompleted,
         isPasskeyRegistered: true,
       );
 
@@ -408,12 +397,8 @@ class AuthStore extends Store<AuthState> {
         final decoded = JwtDecoder.decode(newAccessToken);
         final userModel = UserModel.fromJson(decoded);
         final resolvedRole = _resolveUserRole(decoded);
-        final isCompletedFromCache =
-            _prefs.getBool('enrollment_completed_${userModel.id}') ?? false;
         final updatedUser = userModel.copyWith(
           role: resolvedRole,
-          isEnrollmentCompleted:
-              userModel.isEnrollmentCompleted || isCompletedFromCache,
         );
         update(AuthState(user: updatedUser));
         if (updatedUser.isEnrollmentCompleted) {

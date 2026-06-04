@@ -53,12 +53,6 @@ class AuthModule implements BaseModule {
     _export.add<CacheAccessTokenUseCase>(
       () => CacheAccessTokenUseCase(_i.get()),
     );
-    _export.add<IsEnrollmentCompletedUseCase>(
-      () => IsEnrollmentCompletedUseCase(_i.get()),
-    );
-    _export.add<MarkEnrollmentCompletedUseCase>(
-      () => MarkEnrollmentCompletedUseCase(_i.get()),
-    );
     _export.add<ClearCacheUseCase>(() => ClearCacheUseCase(_i.get()));
     _export.add<GetWebButtonUseCase>(() => GetWebButtonUseCase(_i.get()));
     _export.add<AuthenticateWithBackendUseCase>(

@@ -6,8 +6,7 @@ import '../../data/models/user_model.dart' show UserModel;
 import '../../domain/entities/webauthn_failure.dart';
 import '../../domain/usecases/auth_usecases.dart'
     show
-        CacheAccessTokenUseCase,
-        IsEnrollmentCompletedUseCase;
+        CacheAccessTokenUseCase;
 import '../../domain/usecases/passkey_usecases.dart'
     show IsPasskeySupportedUseCase, SignInWithPasskeyUseCase;
 import 'auth_store.dart' show AuthStore;
@@ -23,7 +22,6 @@ class PasskeySignInStore extends Store<PasskeySignInState> {
   final SignInWithPasskeyUseCase _signIn;
   final IsPasskeySupportedUseCase _isSupported;
   final CacheAccessTokenUseCase _cacheToken;
-  final IsEnrollmentCompletedUseCase _isEnrollmentCompleted;
   final AuthStore _authStore;
 
   PasskeySignInStore(
@@ -31,7 +29,6 @@ class PasskeySignInStore extends Store<PasskeySignInState> {
     this._signIn,
     this._isSupported,
     this._cacheToken,
-    this._isEnrollmentCompleted,
     this._authStore,
   ) : super(const PasskeySignInState());
 
@@ -47,11 +44,7 @@ class PasskeySignInStore extends Store<PasskeySignInState> {
       final token = await _signIn();
       final payload = JwtDecoder.decode(token.access);
       final userModel = UserModel.fromJson(payload);
-      final resolved = userModel.copyWith(
-        isEnrollmentCompleted:
-            userModel.isEnrollmentCompleted ||
-            _isEnrollmentCompleted(userModel.id),
-      );
+      final resolved = userModel;
       await _cacheToken(token);
       // Push the new auth state into the global AuthStore so middleware
       // redirects fire identically to the Google flow.

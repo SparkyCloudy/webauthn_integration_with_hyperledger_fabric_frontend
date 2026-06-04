@@ -23,16 +23,6 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  bool isEnrollmentCompleted(String userId) {
-    return localDataSource.isEnrollmentCompleted(userId);
-  }
-
-  @override
-  Future<void> markEnrollmentCompleted(String userId) async {
-    await localDataSource.markEnrollmentCompleted(userId);
-  }
-
-  @override
   Future<void> clearCache() async {
     await localDataSource.clearCache();
   }

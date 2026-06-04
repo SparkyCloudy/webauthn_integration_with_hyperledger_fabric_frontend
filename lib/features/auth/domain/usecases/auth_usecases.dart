@@ -37,18 +37,7 @@ class CacheAccessTokenUseCase {
       repository.cacheAuthenticationToken(token);
 }
 
-class IsEnrollmentCompletedUseCase {
-  final AuthRepository repository;
-  IsEnrollmentCompletedUseCase(this.repository);
-  bool call(String userId) => repository.isEnrollmentCompleted(userId);
-}
 
-class MarkEnrollmentCompletedUseCase {
-  final AuthRepository repository;
-  MarkEnrollmentCompletedUseCase(this.repository);
-  Future<void> call(String userId) =>
-      repository.markEnrollmentCompleted(userId);
-}
 
 class ClearCacheUseCase {
   final AuthRepository repository;
