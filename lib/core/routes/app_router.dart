@@ -9,6 +9,8 @@ import 'route_middleware.dart';
 import 'middlewares/role_based_redirect.dart';
 import 'middlewares/try_restore_session.dart';
 import 'middlewares/role_access_guard.dart';
+import 'package:siakad_web/features/asset_transfer/presentation/asset_transfer_page.dart'
+    show AssetTransferPage;
 
 final _unauthenticatedMiddleware = MiddlewareHandler([RoleBasedRedirect()]);
 
@@ -52,6 +54,11 @@ final GoRouter appRouter = GoRouter(
           path: '/profile/security',
           name: 'security_portal',
           builder: (context, state) => const SecurityPortalPage(),
+        ),
+        GoRoute(
+          path: '/assets',
+          name: 'asset_transfer',
+          builder: (context, state) => const AssetTransferPage(),
         ),
       ],
     ),
