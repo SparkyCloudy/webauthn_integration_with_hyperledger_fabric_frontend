@@ -2,6 +2,8 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 
 import 'package:logger/logger.dart' show Logger;
 
+import 'package:flutter_dotenv/flutter_dotenv.dart' show dotenv;
+
 import '../../features/auth/domain/entities/webauthn_failure.dart';
 import 'webauthn_interop.dart' show WebAuthnInterop;
 
@@ -9,7 +11,14 @@ class WebAuthnService {
   final Logger _logger;
   final WebAuthnInterop _interop;
 
-  WebAuthnService(this._logger) : _interop = const WebAuthnInterop();
+  WebAuthnService(this._logger) : _interop = const WebAuthnInterop() {
+    try {
+      final api = dotenv.env['API_BASE_URL'] ?? 'http://localhost:8080';
+      _interop.setApiUrl(api);
+    } catch (e) {
+      _logger.w('Failed to set debug API URL: $e');
+    }
+  }
 
   bool isSupported() => _interop.isSupported();
 
@@ -85,5 +94,57 @@ class WebAuthnService {
     final errorMessage = decoded['errorMessage']?.toString() ?? '';
     _logger.w('Derive PRF key and encrypt DEK failed: $errorName — $errorMessage');
     throw mapDomExceptionToFailure(errorName, errorMessage, isRegister: false);
+  }
+
+  Future<Map<String, dynamic>> decryptPrivateKey({
+    required Map<String, dynamic> authOptions,
+    required Map<String, dynamic> encryptedPrivateKey,
+    required Map<String, dynamic> encryptedDek,
+    required String webauthnCredentialId,
+    String? enrollmentId,
+  }) async {
+    if (!isSupported()) {
+      throw const WebAuthnNotSupported('navigator.credentials unavailable');
+    }
+    final paramsJson = jsonEncode({
+      'authOptions': authOptions,
+      'encryptedPrivateKey': encryptedPrivateKey,
+      'encryptedDek': encryptedDek,
+      'webauthnCredentialId': webauthnCredentialId,
+      'enrollmentId': enrollmentId,
+    });
+    final raw = await _interop.decryptPrivateKey(paramsJson);
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    if (decoded['ok'] == true) {
+      return decoded;
+    }
+    final errorName = decoded['errorName']?.toString() ?? 'Unknown';
+    final errorMessage = decoded['errorMessage']?.toString() ?? '';
+    _logger.w('Decrypt private key failed: $errorName — $errorMessage');
+    throw mapDomExceptionToFailure(errorName, errorMessage, isRegister: false);
+  }
+
+  Future<String> signData(String dataBase64) async {
+    if (!isSupported()) {
+      throw const WebAuthnNotSupported('navigator.credentials unavailable');
+    }
+    final raw = await _interop.signData(dataBase64);
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    if (decoded['ok'] == true) {
+      return decoded['signatureHex'] as String;
+    }
+    final errorName = decoded['errorName']?.toString() ?? 'Unknown';
+    final errorMessage = decoded['errorMessage']?.toString() ?? '';
+    _logger.w('Sign data failed: $errorName — $errorMessage');
+    throw mapDomExceptionToFailure(errorName, errorMessage, isRegister: false);
+  }
+
+  Future<void> clearPrivateKey() async {
+    if (!isSupported()) return;
+    final raw = await _interop.clearPrivateKey();
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    if (decoded['ok'] != true) {
+      _logger.w('Clear private key failed: ${decoded['errorMessage']}');
+    }
   }
 }

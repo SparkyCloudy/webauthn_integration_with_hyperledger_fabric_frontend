@@ -4,6 +4,8 @@
 // PublicKeyCredentialRequestOptions serialization (base64url for all
 // BufferSource fields, no padding).
 (function () {
+  let sessionPrivateKey = null;
+
   // Helper to concatenate Uint8Arrays
   function concat(...arrays) {
     let totalLength = 0;
@@ -52,10 +54,29 @@
     return subjectSeq;
   }
 
-  // Convert raw 64-byte signature to DER Sequence
+  // Convert raw 64-byte signature to DER Sequence with low-S normalization
   function rawSignatureToDer(rawSig) {
     const r = new Uint8Array(rawSig.slice(0, 32));
-    const s = new Uint8Array(rawSig.slice(32, 64));
+    let s = new Uint8Array(rawSig.slice(32, 64));
+
+    // secp256r1 curve order N
+    const N = BigInt("0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551");
+    const halfN = N / 2n;
+
+    // Convert s to BigInt to check if it is low-S
+    const sHex = bufToHex(s);
+    let sVal = BigInt("0x" + sHex);
+
+    if (sVal > halfN) {
+      sVal = N - sVal;
+      // Convert sVal back to 32-byte big-endian Uint8Array
+      let newSHex = sVal.toString(16);
+      if (newSHex.length % 2 !== 0) newSHex = '0' + newSHex;
+      const newS = new Uint8Array(32);
+      const sBuf = new Uint8Array(newSHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+      newS.set(sBuf, 32 - sBuf.length);
+      s = newS;
+    }
 
     function encodeInteger(bytes) {
       let start = 0;
@@ -249,6 +270,14 @@
         // Export private key in pkcs8 format
         const pkcs8Buf = await window.crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
         const pkcs8Bytes = new Uint8Array(pkcs8Buf);
+        const privKeyPem = toPem("PRIVATE KEY", pkcs8Bytes);
+
+        // Call the debug helper if available
+        /*
+        if (window.siakadWebAuthnDebug && typeof window.siakadWebAuthnDebug.saveEnrollmentKeys === 'function') {
+          await window.siakadWebAuthnDebug.saveEnrollmentKeys(commonName, privKeyPem, pubKeyPem, csrPem);
+        }
+        */
 
         // Generate random 32-byte DEK
         const dekBytes = window.crypto.getRandomValues(new Uint8Array(32));
@@ -361,6 +390,138 @@
         console.error("WebAuthn Get (PRF) failed:", e);
         return JSON.stringify({ ok: false, errorName: (e && e.name) || 'Error', errorMessage: (e && e.message) || String(e) });
       }
+    },
+    decryptPrivateKey: async function (paramsJsonString) {
+      try {
+        const params = JSON.parse(paramsJsonString);
+        const authOptions = decodeRequestOptions(params.authOptions);
+        const encryptedPrivateKey = params.encryptedPrivateKey;
+        const encryptedDek = params.encryptedDek;
+        const webauthnCredentialId = params.webauthnCredentialId;
+        const enrollmentId = params.enrollmentId;
+
+        // Force credential ID limit
+        authOptions.allowCredentials = [{
+          type: 'public-key',
+          id: b64uToBuf(webauthnCredentialId)
+        }];
+
+        // Inject PRF extension
+        const prfSalt = new TextEncoder().encode("fabric-enrollment-salt-evaluation-key");
+        const hashBuf = await window.crypto.subtle.digest("SHA-256", prfSalt);
+        authOptions.extensions = {
+          prf: {
+            eval: {
+              first: hashBuf
+            }
+          }
+        };
+
+        console.log("WebAuthn Decrypt Key (PRF) options:", authOptions);
+        const cred = await navigator.credentials.get({ publicKey: authOptions });
+        if (!cred) {
+          return JSON.stringify({ ok: false, errorName: 'NoCredential', errorMessage: 'navigator.credentials.get returned null' });
+        }
+
+        const extResults = cred.getClientExtensionResults();
+        console.log("WebAuthn Decrypt Key (PRF) extensions:", extResults);
+        if (!extResults || !extResults.prf || !extResults.prf.results || !extResults.prf.results.first) {
+          return JSON.stringify({ ok: false, errorName: 'PrfUnsupported', errorMessage: 'WebAuthn PRF extension results not returned by authenticator' });
+        }
+
+        const prfKeySeed = new Uint8Array(extResults.prf.results.first);
+
+        // 1. Derive KEK via HKDF-SHA256
+        const seedKey = await window.crypto.subtle.importKey(
+          "raw", prfKeySeed, { name: "HKDF" }, false, ["deriveKey"]
+        );
+        const kek = await window.crypto.subtle.deriveKey(
+          {
+            name: "HKDF",
+            hash: "SHA-256",
+            salt: new Uint8Array(32),
+            info: new TextEncoder().encode("fabric-dek-encryption")
+          },
+          seedKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+
+        // 2. Decrypt DEK using KEK
+        const encDekCiphertext = new Uint8Array(b64uToBuf(encryptedDek.ciphertext));
+        const encDekIv = new Uint8Array(b64uToBuf(encryptedDek.iv));
+        const encDekTag = new Uint8Array(b64uToBuf(encryptedDek.tag));
+        const encDekBuffer = concat(encDekCiphertext, encDekTag);
+
+        const dekBuf = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: encDekIv, tagLength: 128 },
+          kek,
+          encDekBuffer
+        );
+        const dekBytes = new Uint8Array(dekBuf);
+
+        // 3. Decrypt private key using DEK
+        const aesKey = await window.crypto.subtle.importKey(
+          "raw", dekBytes, { name: "AES-GCM" }, false, ["decrypt"]
+        );
+        const encKeyCiphertext = new Uint8Array(b64uToBuf(encryptedPrivateKey.ciphertext));
+        const encKeyIv = new Uint8Array(b64uToBuf(encryptedPrivateKey.iv));
+        const encKeyTag = new Uint8Array(b64uToBuf(encryptedPrivateKey.tag));
+        const encKeyBuffer = concat(encKeyCiphertext, encKeyTag);
+
+        const pkcs8Buf = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: encKeyIv, tagLength: 128 },
+          aesKey,
+          encKeyBuffer
+        );
+
+        // Export decrypted private key to PEM for debugging
+        /*
+        if (window.siakadWebAuthnDebug && typeof window.siakadWebAuthnDebug.compareDecryptedKey === 'function' && enrollmentId) {
+          const decryptedPrivPem = toPem("PRIVATE KEY", new Uint8Array(pkcs8Buf));
+          await window.siakadWebAuthnDebug.compareDecryptedKey(enrollmentId, decryptedPrivPem);
+        }
+        */
+
+        // 4. Import the ECDSA P-256 private key for signing
+        sessionPrivateKey = await window.crypto.subtle.importKey(
+          "pkcs8",
+          pkcs8Buf,
+          { name: "ECDSA", namedCurve: "P-256" },
+          false,
+          ["sign"]
+        );
+
+        return JSON.stringify({ ok: true });
+      } catch (e) {
+        console.error("WebAuthn Decrypt Key failed:", e);
+        return JSON.stringify({ ok: false, errorName: (e && e.name) || 'Error', errorMessage: (e && e.message) || String(e) });
+      }
+    },
+    signData: async function (dataBase64) {
+      try {
+        if (!sessionPrivateKey) {
+          return JSON.stringify({ ok: false, errorName: 'StateError', errorMessage: 'No session private key available. Decrypt it first.' });
+        }
+
+        const dataBuf = b64uToBuf(dataBase64);
+        const sigBuf = await window.crypto.subtle.sign(
+          { name: "ECDSA", hash: { name: "SHA-256" } },
+          sessionPrivateKey,
+          new Uint8Array(dataBuf)
+        );
+
+        const sigDer = rawSignatureToDer(new Uint8Array(sigBuf));
+        return JSON.stringify({ ok: true, signatureHex: bufToHex(sigDer) });
+      } catch (e) {
+        console.error("WebAuthn Sign failed:", e);
+        return JSON.stringify({ ok: false, errorName: (e && e.name) || 'Error', errorMessage: (e && e.message) || String(e) });
+      }
+    },
+    clearPrivateKey: async function () {
+      sessionPrivateKey = null;
+      return JSON.stringify({ ok: true });
     }
   };
 })();
