@@ -1,0 +1,558 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/me/passkeys/{credentialId}": {
+      "put": {
+        "tags": [
+          "passkey-controller"
+        ],
+        "operationId": "renamePasskey",
+        "parameters": [
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenamePasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "passkey-controller"
+        ],
+        "operationId": "revokePasskey",
+        "parameters": [
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "post": {
+        "tags": [
+          "user-controller"
+        ],
+        "operationId": "registerUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fabric/registrations/{registrationId}/resend-email": {
+      "post": {
+        "tags": [
+          "fabric-controller"
+        ],
+        "operationId": "resendEmail",
+        "parameters": [
+          {
+            "name": "registrationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFabricRegistrationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fabric/register": {
+      "post": {
+        "tags": [
+          "fabric-controller"
+        ],
+        "operationId": "preRegister",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFabricRegistrationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fabric/enroll": {
+      "post": {
+        "tags": [
+          "fabric-controller"
+        ],
+        "operationId": "enroll",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFabricWalletResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "operationId": "refreshSession",
+        "parameters": [
+          {
+            "name": "refresh_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "operationId": "authenticateWithGoogle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": [
+          "user-controller"
+        ],
+        "operationId": "getCurrentUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/passkeys": {
+      "get": {
+        "tags": [
+          "passkey-controller"
+        ],
+        "operationId": "getPasskeys",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PasskeySummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fabric/wallet": {
+      "get": {
+        "tags": [
+          "fabric-controller"
+        ],
+        "operationId": "getWallet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFabricWalletResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RenamePasskeyRequest": {
+        "properties": {
+          "device_label": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "device_label"
+        ]
+      },
+      "UserRegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
+      },
+      "ApiResponseUserProfile": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserProfile"
+          }
+        }
+      },
+      "UserProfile": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "picture": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseFabricRegistrationResponse": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FabricRegistrationResponse"
+          }
+        }
+      },
+      "FabricRegistrationResponse": {
+        "properties": {
+          "registration_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enrollment_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "PreRegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
+      },
+      "EncryptedData": {
+        "properties": {
+          "ciphertext": {
+            "type": "string"
+          },
+          "iv": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      },
+      "EnrollRequest": {
+        "properties": {
+          "enrollment_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enrollment_secret": {
+            "type": "string",
+            "minLength": 1
+          },
+          "public_key_pem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "certificate_signing_request": {
+            "type": "string",
+            "minLength": 1
+          },
+          "encrypted_private_key": {
+            "$ref": "#/components/schemas/EncryptedData"
+          },
+          "encrypted_dek": {
+            "$ref": "#/components/schemas/EncryptedData"
+          },
+          "webauthn_credential_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "certificate_signing_request",
+          "encrypted_dek",
+          "encrypted_private_key",
+          "enrollment_id",
+          "enrollment_secret",
+          "public_key_pem",
+          "webauthn_credential_id"
+        ]
+      },
+      "ApiResponseFabricWalletResponse": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FabricWalletResponse"
+          }
+        }
+      },
+      "FabricWalletResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enrollment_id": {
+            "type": "string"
+          },
+          "organization_id": {
+            "type": "string"
+          },
+          "certificate_pem": {
+            "type": "string"
+          },
+          "encrypted_private_key": {
+            "$ref": "#/components/schemas/EncryptedData"
+          },
+          "encrypted_dek": {
+            "$ref": "#/components/schemas/EncryptedData"
+          },
+          "webauthn_credential_id": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthResponse": {
+        "properties": {
+          "access": {
+            "type": "string"
+          }
+        }
+      },
+      "GoogleLoginRequest": {
+        "properties": {
+          "id_token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id_token"
+        ]
+      },
+      "PasskeySummary": {
+        "properties": {
+          "credential_id": {
+            "type": "string"
+          },
+          "device_label": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_current_device": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
