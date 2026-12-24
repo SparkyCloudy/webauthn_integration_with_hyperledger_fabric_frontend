@@ -1,0 +1,14 @@
+WebAuthn Integration with Hyperledger Fabric (Frontend)
+Copyright 2026 I Made Prajna Paramahansa Satriagama
+
+This product includes third-party assets and bundled components:
+
+- assets/aaguids.json
+  Derived from the Passkey Authenticator AAGUIDs community dataset
+  (https://github.com/passkeydeveloper/passkey-authenticator-aaguids),
+  distributed under the MIT License.
+
+- web/lib/passkeys-bundle.js
+  Includes components from the Flutter `passkeys` package by Corbado
+  (distributed under the MIT License) and Microsoft Corporation TypeScript
+  runtime helpers (`tslib`, distributed under the BSD Zero Clause License).
